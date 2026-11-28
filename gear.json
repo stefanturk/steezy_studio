@@ -4,7 +4,7 @@
    "id": "stage_lighting",
    "title": "Stage Lighting",
    "blurb": "Lights, lasers and the cables that drive them.",
-   "tip": "Starter rig: a USB to DMX cable plus 4 of the nicer fixed lights runs about $100, but you'll also need XLR (DMX) cables to link them. 4 Govee bulbs cost about the same and need no cables."
+   "tip": "Starter rig: a USB to DMX cable plus 4 fixed lights runs about $100, but you'll also need XLR (DMX) cables to link them. That same money covers a few Govee bulbs if you'd rather go wireless."
   },
   {
    "id": "video_streamer",
