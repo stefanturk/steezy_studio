@@ -84,6 +84,8 @@
   #gearTabs { display:flex; gap:6px; flex-wrap:wrap; }
   #gearTabs button.on { background:var(--amber); color:var(--panel); }
   #gearTabs button:not(.on) { background:transparent; color:var(--amber); border:1px solid var(--amber); }
+  #gearTip { font-size:12px; color:var(--ink); background:var(--panel); border-left:3px solid var(--amber); border-radius:4px; padding:8px 10px; }
+  #gearTip:empty { display:none; }
   .gearrow { padding:10px 0; border-top:1px solid var(--edge); }
   .gearrow .top2 { display:flex; align-items:center; gap:12px; }
   .gearrow .price { font-size:12px; color:var(--amber); white-space:nowrap; }
@@ -131,9 +133,10 @@
 </div></div>
 <div id="gear"><div id="gearbox">
   <div style="display:flex;align-items:center"><div style="flex:1"><h1>Gear</h1>
-    <div class="label">What the Steezy apps can run on or drive. Prices are rough, so expect some change.</div></div><button id="gearClose" class="ghost" style="margin:0">Close</button></div>
+    <div class="label">What the Steezy apps can run on or drive. Prices are rough guesses, so check the link.</div></div><button id="gearClose" class="ghost" style="margin:0">Close</button></div>
   <div id="gearTabs" class="seg"></div>
   <div id="gearBlurb" class="label"></div>
+  <div id="gearTip"></div>
   <div id="gearRows"></div>
 </div></div>
 <div id="share"><div id="sharebox">
@@ -298,6 +301,7 @@
     }));
     const b = buckets.find((x) => x.id === gearTab);
     $("gearBlurb").textContent = b ? b.blurb : "";
+    $("gearTip").textContent = b ? b.tip : "";
     const rows = items.filter((i) => i.bucket === gearTab).map((i) => {
       const row = el("div", "gearrow"), top = el("div", "top2"), txt = el("div", "txt");
       txt.style.flex = "1";

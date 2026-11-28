@@ -22,7 +22,7 @@ def load_gear(path: Optional[str] = None) -> dict:
     try:
         with open(path or DEFAULT_GEAR) as f:
             raw = json.load(f)
-        buckets = [dict(id=str(b["id"]), title=str(b["title"]), blurb=str(b.get("blurb") or ""))
+        buckets = [dict(id=str(b["id"]), title=str(b["title"]), blurb=str(b.get("blurb") or ""), tip=str(b.get("tip") or ""))
                    for b in raw["buckets"] if isinstance(b, dict)]
         raw_items = [i for i in raw["items"] if isinstance(i, dict)]
     except (OSError, ValueError, KeyError, TypeError):

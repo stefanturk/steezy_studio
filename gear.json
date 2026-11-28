@@ -1,27 +1,132 @@
 {
-  "buckets": [
-    {"id": "stage_lighting", "title": "Stage Lighting", "blurb": "Lights, lasers and the cables that drive them."},
-    {"id": "video_streamer", "title": "Video Streamer", "blurb": "For running the video side on a Pi."},
-    {"id": "both", "title": "Both", "blurb": "A Raspberry Pi can run both apps. Get one set of these."}
-  ],
-  "items": [
-    {"bucket": "both", "name": "Raspberry Pi", "what": "The small computer that runs the lights and the video away from your Mac.", "price": "~$100", "url": "https://www.amazon.com/dp/B09TTNPB4J"},
-    {"bucket": "both", "name": "Pi SD card", "what": "The Pi's disk: its system lives here.", "price": "~$20", "url": "https://www.amazon.com/dp/B08L5HMJVW"},
-    {"bucket": "both", "name": "Pi case", "what": "Keeps the Pi safe and cool on a stage.", "price": "~$20", "url": "https://www.amazon.com/dp/B07ZVJDRF3"},
-
-    {"bucket": "video_streamer", "name": "Micro-HDMI adapter", "what": "Lets the Pi send the program video to a screen or capture box.", "price": "~$15", "url": "https://www.amazon.com/dp/B00B2HORKE"},
-
-    {"bucket": "stage_lighting", "name": "USB to DMX cable", "what": "Essential for DMX lights: plugs your computer or Pi into the light chain.", "price": "~$40", "url": "https://www.amazon.com/dp/B0F2MQZCWR"},
-    {"bucket": "stage_lighting", "name": "DMX splitter", "what": "Needed if you have more than about 10 lights: repeats the signal so every light gets it clean.", "price": "~$50", "url": "https://www.amazon.com/dp/B00FS5W5E6"},
-    {"bucket": "stage_lighting", "name": "DMX terminator", "what": "A small plug on the last light in the chain that stops flickering.", "price": "~$15", "url": "https://www.amazon.com/dp/B0CSSJP1H4"},
-    {"bucket": "stage_lighting", "name": "Fixed DMX light (starter)", "what": "A simple colour wash light that stays put. Cheapest way to start.", "price": "~$30 each (4-pack ~$100)", "url": "https://www.amazon.com/dp/B0D6BRDM3X"},
-    {"bucket": "stage_lighting", "name": "Fixed DMX light (nicer)", "what": "A brighter, better built wash light.", "price": "~$60 each (4-pack ~$200)", "url": "https://www.amazon.com/dp/B0GLMK96FR"},
-    {"bucket": "stage_lighting", "name": "Fixed 6-channel (hex) light", "what": "A wash light with six colours for richer, truer colour mixing.", "price": "~$60 each (4-pack ~$200)", "url": "https://www.amazon.com/dp/B076VXFSJF"},
-    {"bucket": "stage_lighting", "name": "Swivel light (colour wheel)", "what": "A moving head that points and changes colour with the music.", "price": "~$150 each", "url": "https://www.amazon.com/dp/B0FW4YLRYY"},
-    {"bucket": "stage_lighting", "name": "Swivel light with lasers", "what": "A moving head that also throws laser beams.", "price": "~$200 each", "url": "https://www.amazon.com/dp/B0FGCTGH1K"},
-    {"bucket": "stage_lighting", "name": "Background laser", "what": "A laser that fills the back wall with moving dots.", "price": "~$60", "url": "https://www.amazon.com/dp/B08SM6S4G6"},
-    {"bucket": "stage_lighting", "name": "Chauvet Scorpion laser", "what": "A pro aerial laser with beams over the crowd. A big step up.", "price": "~$1,000", "url": "https://www.sweetwater.com/store/detail/ScorpDRGBILS--chauvet-dj-scorpion-dual-rgb-plus-ils-aerial-laser-effect"},
-    {"bucket": "stage_lighting", "name": "Govee Par38 bulb", "what": "A smart bulb that works over wifi: no DMX cable needed.", "price": "~$30 each (4-pack ~$100)", "url": "https://www.amazon.com/dp/B0GMP6W3NC",
-     "see_also": {"label": "Which Govee lights work", "url": "https://app-h5.govee.com/user-manual/wlan-guide", "note": "Only lights that are shown in this website's search bar can be supported."}}
-  ]
+ "buckets": [
+  {
+   "id": "stage_lighting",
+   "title": "Stage Lighting",
+   "blurb": "Lights, lasers and the cables that drive them.",
+   "tip": "Starter rig: a USB to DMX cable plus 4 of the nicer fixed lights runs about $100, but you'll also need XLR (DMX) cables to link them. 4 Govee bulbs cost about the same and need no cables."
+  },
+  {
+   "id": "video_streamer",
+   "title": "Video Streamer",
+   "blurb": "For running the video side on a Pi."
+  },
+  {
+   "id": "both",
+   "title": "Both",
+   "blurb": "A Raspberry Pi can run both apps. Get one set of these."
+  }
+ ],
+ "items": [
+  {
+   "bucket": "stage_lighting",
+   "name": "Govee Par38 bulb",
+   "what": "A smart bulb that works over wifi: no DMX cable needed.",
+   "price": "$25+ each (4-pack ~$100)",
+   "url": "https://www.amazon.com/dp/B0GMP6W3NC",
+   "see_also": {
+    "label": "Which Govee lights work",
+    "url": "https://app-h5.govee.com/user-manual/wlan-guide",
+    "note": "Only lights that are shown in this website's search bar can be supported."
+   }
+  },
+  {
+   "bucket": "stage_lighting",
+   "name": "USB to DMX cable",
+   "what": "Essential for DMX lights: plugs your computer or Pi into the light chain.",
+   "price": "$25+",
+   "url": "https://www.amazon.com/dp/B0F2MQZCWR"
+  },
+  {
+   "bucket": "stage_lighting",
+   "name": "Fixed DMX light (starter)",
+   "what": "A simple colour wash light that stays put. Cheapest way to start.",
+   "price": "$15+ each",
+   "url": "https://www.amazon.com/dp/B0D6BRDM3X"
+  },
+  {
+   "bucket": "stage_lighting",
+   "name": "Fixed DMX light (nicer)",
+   "what": "A brighter, better built wash light.",
+   "price": "$20+ each",
+   "url": "https://www.amazon.com/dp/B0GLMK96FR"
+  },
+  {
+   "bucket": "stage_lighting",
+   "name": "Fixed 6-channel (hex) light",
+   "what": "A wash light with six colours for richer, truer colour mixing.",
+   "price": "$50+ each",
+   "url": "https://www.amazon.com/dp/B076VXFSJF"
+  },
+  {
+   "bucket": "stage_lighting",
+   "name": "Swivel light (colour wheel)",
+   "what": "A moving head that points and changes colour with the music.",
+   "price": "$50+ each",
+   "url": "https://www.amazon.com/dp/B0FW4YLRYY"
+  },
+  {
+   "bucket": "stage_lighting",
+   "name": "Swivel light with lasers",
+   "what": "A moving head that also throws laser beams.",
+   "price": "$50+ each",
+   "url": "https://www.amazon.com/dp/B0FGCTGH1K"
+  },
+  {
+   "bucket": "stage_lighting",
+   "name": "Background laser",
+   "what": "A laser that fills the back wall with moving dots.",
+   "price": "$35+",
+   "url": "https://www.amazon.com/dp/B08SM6S4G6"
+  },
+  {
+   "bucket": "stage_lighting",
+   "name": "Scorpion laser",
+   "what": "A pro aerial laser with beams over the crowd. A big step up.",
+   "price": "$300+",
+   "url": "https://www.sweetwater.com/store/detail/ScorpDRGBILS--chauvet-dj-scorpion-dual-rgb-plus-ils-aerial-laser-effect"
+  },
+  {
+   "bucket": "stage_lighting",
+   "name": "DMX splitter",
+   "what": "Needed if you have more than about 10 lights: repeats the signal so every light gets it clean.",
+   "price": "$30+",
+   "url": "https://www.amazon.com/dp/B00FS5W5E6"
+  },
+  {
+   "bucket": "stage_lighting",
+   "name": "DMX terminator",
+   "what": "A small plug on the last light in the chain that stops flickering.",
+   "price": "$8+",
+   "url": "https://www.amazon.com/dp/B0CSSJP1H4"
+  },
+  {
+   "bucket": "both",
+   "name": "Raspberry Pi",
+   "what": "The small computer that runs the lights and the video away from your Mac.",
+   "price": "$80+",
+   "url": "https://www.amazon.com/dp/B09TTNPB4J"
+  },
+  {
+   "bucket": "both",
+   "name": "Pi SD card",
+   "what": "The Pi's disk: its system lives here.",
+   "price": "$12+",
+   "url": "https://www.amazon.com/dp/B08L5HMJVW"
+  },
+  {
+   "bucket": "both",
+   "name": "Pi case",
+   "what": "Keeps the Pi safe and cool on a stage.",
+   "price": "$10+",
+   "url": "https://www.amazon.com/dp/B07ZVJDRF3"
+  },
+  {
+   "bucket": "video_streamer",
+   "name": "Micro-HDMI adapter",
+   "what": "Lets the Pi send the program video to a screen or capture box.",
+   "price": "$8+",
+   "url": "https://www.amazon.com/dp/B00B2HORKE"
+  }
+ ]
 }
