@@ -77,6 +77,18 @@
   .tip:hover .bubble { display:block; }
   .bubble b { display:block; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); margin:6px 0 2px; }
   .bubble ul { margin:0; padding-left:16px; }
+  #gear { position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; }
+  #gear.open { display:flex; }
+  #gearbox { background:var(--raised); border:1px solid var(--edge); border-radius:var(--radius); padding:20px 22px;
+             width:min(680px,92vw); max-height:86vh; overflow:auto; display:flex; flex-direction:column; gap:8px; }
+  #gearTabs { display:flex; gap:6px; flex-wrap:wrap; }
+  #gearTabs button.on { background:var(--amber); color:var(--panel); }
+  #gearTabs button:not(.on) { background:transparent; color:var(--amber); border:1px solid var(--amber); }
+  .gearrow { padding:10px 0; border-top:1px solid var(--edge); }
+  .gearrow .top2 { display:flex; align-items:center; gap:12px; }
+  .gearrow .price { font-size:12px; color:var(--amber); white-space:nowrap; }
+  .gearrow .see { font-size:12px; color:var(--dim); margin-top:4px; }
+  .gearrow .see a { color:var(--amber); cursor:pointer; text-decoration:underline; }
   #fbLink { display:none; padding:0 24px 16px; font-size:12px; color:var(--dim); }
   #fbLink a { color:var(--amber); cursor:pointer; text-decoration:underline; }
   #feedback { position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; }
@@ -98,7 +110,7 @@
   #note:empty { display:none; }
   #fbLink { padding-top:8px; padding-bottom:12px; border-top:1px solid var(--edge); }
 </style>
-<header><img src="logo.svg" alt=""><div style="flex:1"><h1>Steezy Studio</h1><div class="label">Your tools, in one place</div></div><button id="shareBtn" class="ghost">Share with friends</button><button id="updateAll" hidden>Update all</button></header>
+<header><img src="logo.svg" alt=""><div style="flex:1"><h1>Steezy Studio</h1><div class="label">Your tools, in one place</div></div><button id="gearBtn" class="ghost">Gear</button><button id="shareBtn" class="ghost">Share with friends</button><button id="updateAll" hidden>Update all</button></header>
 <div id="overallText"></div>
 <div id="overall" class="bar"><i></i></div>
 <main id="tiles"></main>
@@ -116,6 +128,13 @@
   <div style="display:flex;align-items:center"><div style="flex:1"><h1>Get another Steezy app</h1>
     <div class="label">Hover the ? to see what each one is for and what it needs</div></div><button id="pickClose" class="ghost" style="margin:0">Close</button></div>
   <div id="pickRows"></div>
+</div></div>
+<div id="gear"><div id="gearbox">
+  <div style="display:flex;align-items:center"><div style="flex:1"><h1>Gear</h1>
+    <div class="label">What the Steezy apps can run on or drive. Prices are rough, so expect some change.</div></div><button id="gearClose" class="ghost" style="margin:0">Close</button></div>
+  <div id="gearTabs" class="seg"></div>
+  <div id="gearBlurb" class="label"></div>
+  <div id="gearRows"></div>
 </div></div>
 <div id="share"><div id="sharebox">
   <div style="display:flex;align-items:center"><div style="flex:1"><h1>Share with friends</h1>
@@ -266,6 +285,42 @@
     const res = await pywebview.api.invite_friend(u);
     $("toast").textContent = res.length ? res.map((r) => r.message).join(" ") : "No private tools to invite to.";
   };
+
+  // ---- Gear: the hardware list, from gear.json. Quiet: only a header button, nothing on the tiles.
+  let gearData = null, gearTab = null;
+  function link(url) { pywebview.api.open_link(url); }
+  function drawGear() {
+    const {buckets, items} = gearData;
+    $("gearTabs").replaceChildren(...buckets.map((b) => {
+      const t = el("button", b.id === gearTab ? "on" : null, b.title);
+      t.onclick = () => { gearTab = b.id; drawGear(); };
+      return t;
+    }));
+    const b = buckets.find((x) => x.id === gearTab);
+    $("gearBlurb").textContent = b ? b.blurb : "";
+    const rows = items.filter((i) => i.bucket === gearTab).map((i) => {
+      const row = el("div", "gearrow"), top = el("div", "top2"), txt = el("div", "txt");
+      txt.style.flex = "1";
+      txt.append(el("div", "name", i.name), el("div", "label", i.what));
+      const view = el("button", null, "View"); view.onclick = () => link(i.url);
+      top.append(txt, el("span", "price", i.price), view);
+      row.append(top);
+      if (i.see_also) {
+        const see = el("div", "see", i.see_also.note + " ");
+        const a = el("a", null, i.see_also.label); a.onclick = () => link(i.see_also.url);
+        see.append(a); row.append(see);
+      }
+      return row;
+    });
+    $("gearRows").replaceChildren(...(rows.length ? rows : [el("div", "msg", "Nothing on the list yet.")]));
+  }
+  async function openGear() {
+    try { gearData = await pywebview.api.gear_list(); } catch (e) { gearData = {buckets: [], items: []}; }
+    gearTab = gearData.buckets.length ? gearData.buckets[0].id : null;
+    drawGear(); $("gear").classList.add("open");
+  }
+  $("gearBtn").onclick = openGear;
+  $("gearClose").onclick = () => $("gear").classList.remove("open");
 
   // ---- Feedback (hidden until the sheet's address is set in feedback_config.py)
   async function setupFeedback() {

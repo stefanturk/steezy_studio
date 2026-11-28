@@ -16,7 +16,7 @@ from typing import Optional
 
 import sys
 
-from studio import feedback, installer, invite, platform_paths, registry, share, updater
+from studio import feedback, gear, installer, invite, platform_paths, registry, share, updater
 
 UI_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "ui", "index.html")
 APP_NAME = "Steezy Studio"
@@ -207,6 +207,13 @@ class Api:
         return {"ok": False, "message": "Steezy Studio doesn't know that tool."}
 
 
+    # ---- Gear
+    def gear_list(self) -> dict:
+        return gear.load_gear()
+
+    def open_link(self, url: str) -> dict:
+        return gear.open_link(url)
+
     # ---- Share with friends
     def share_options(self) -> dict:
         return share.share_options(self._tools())
@@ -310,7 +317,7 @@ class Api:
 # handing pywebview the Api as js_api: pywebview resolves a js_api call by following a dotted path,
 # underscores and all, so the page could otherwise reach anything the Api object holds.
 PAGE_FUNCTIONS = ("list_tools", "check_updates", "feedback_options", "send_feedback", "open_tool",
-                  "share_options", "copy_text", "invite_friend", "update_all", "update_status", "install_tool")
+                  "share_options", "copy_text", "invite_friend", "update_all", "update_status", "install_tool", "gear_list", "open_link")
 
 
 def expose_api(window, api: "Api") -> None:
