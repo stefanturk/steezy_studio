@@ -117,3 +117,11 @@ class T(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ShippedRegistryGroups(unittest.TestCase):
+    def test_every_tool_sits_in_one_of_the_three_rows(self):
+        import json, os
+        raw = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "registry.json")))
+        for t in raw["tools"]:
+            self.assertIn(t.get("group"), ("songwriting", "live", "production"), t["id"])

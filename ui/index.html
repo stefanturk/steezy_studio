@@ -19,7 +19,9 @@
   header img { width:38px; height:38px; }
   h1 { margin:0; font-size:18px; font-weight:600; letter-spacing:.02em; }
   .label { font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--dim); }
-  main { padding:22px 24px; display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; }
+  main { padding:22px 24px; display:flex; flex-direction:column; gap:22px; }
+  .rowhead { margin-bottom:8px; }
+  .rowgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; }
   .tile { background:var(--raised); border:1px solid var(--edge); border-radius:var(--radius); padding:16px 18px;
           display:flex; flex-direction:column; gap:10px; }
   .tile.off { opacity:.5; }
@@ -154,14 +156,14 @@
   function tile(t) {
     const box = el("div", "tile " + (t.usable ? "ready" : "off"));
     const top = el("div", "top");
-    top.append(icon(t), el("span", "name", t.name), el("span", "led"));
+    top.append(icon(t), el("span", "name", t.name), tipFor(t), el("span", "led"));
     if (t.usable && t.behind > 0) { const d = el("span", "dot"); d.title = t.behind + " update(s) waiting"; top.append(d); }
     box.append(top);
     if (notes[t.id]) box.append(el("div", "meta", notes[t.id]));
     if (t.usable) {
-      let meta = (t.version || "?") + (t.dirty ? " · has local changes" : "");
-      if (t.behind > 0) meta += " · " + t.behind + " newer";
-      box.append(el("div", "meta", meta));
+      let meta = t.dirty ? "Has local changes" : "";
+      if (t.behind > 0) meta += (meta ? " · " : "") + t.behind + " update(s) waiting";
+      if (meta) box.append(el("div", "meta", meta));
       // Open only once the tool is really ready: not while it installs or updates, which used to
       // let you open a half-built app. One waiting its turn opens; this update then passes it by.
       const label = t.updating ? "Updating…" : t.installing ? "Installing…" : t.waiting ? "Open (update waits)" : "Open";
@@ -398,8 +400,20 @@
     allTools = await pywebview.api.list_tools();
     const mine = allTools.filter(here);
     const others = allTools.filter((t) => !here(t));
-    const out = mine.map(tile);
-    if (others.length) out.push(moreTile(others.length, mine.length === 0));
+    // Three rows, in the order a song travels: write it, play it live, then produce it.
+    const rows = [["songwriting", "Songwriting"], ["live", "Live Shows"], ["production", "Production"]];
+    const out = [];
+    const grid = (tiles) => { const g = el("div", "rowgrid"); g.append(...tiles); return g; };
+    rows.forEach(([key, title]) => {
+      const here_ = mine.filter((t) => t.group === key);
+      if (!here_.length) return;
+      const sec = el("section"); sec.append(el("div", "label rowhead", title), grid(here_.map(tile)));
+      out.push(sec);
+    });
+    const rest = mine.filter((t) => !rows.some(([key]) => key === t.group));   // a tool with no row still shows
+    const tail = rest.map(tile);
+    if (others.length) tail.push(moreTile(others.length, mine.length === 0));
+    if (tail.length) out.push(grid(tail));
     $("tiles").replaceChildren(...out);
   }
   // Draw first, then look for news from GitHub in the background, and if
