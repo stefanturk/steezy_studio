@@ -19,4 +19,16 @@ if [ -n "$hits" ]; then
   echo "public_check: personal words found:"; echo "$hits" | cut -c1-160 | head -40
   echo "(total $(echo "$hits" | wc -l | tr -d ' ') lines)"; exit 1
 fi
+# Page scripts must still parse: one stray quote in a wording change once killed a whole UI.
+if [ "$1" = "--staged" ]; then
+  tmp=$(mktemp -d); files=()
+  while IFS= read -r f; do
+    case "$f" in *.min.js|*vendor*) continue ;; esac
+    mkdir -p "$tmp/$(dirname "$f")"; git show ":$f" > "$tmp/$f" && files+=("$tmp/$f")
+  done < <(git diff --cached --name-only --diff-filter=AM | grep -E '\.(html|js)$')
+  if [ ${#files[@]} -gt 0 ] && ! python3 "$(cd "$(dirname "$0")" && pwd)/js_check.py" "${files[@]}"; then
+    rm -rf "$tmp"; echo "public_check: a page script no longer parses (see above)"; exit 1
+  fi
+  rm -rf "$tmp"
+fi
 echo "public_check: clean"
