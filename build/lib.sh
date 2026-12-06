@@ -53,3 +53,27 @@ steezy_icns() {
     echo "Warning: could not render the icon; the app will use a generic one." >&2
     return 1
 }
+
+# Sign an app with Steezy Studio's own local certificate (signing_keychain.sh), so every rebuild keeps one code
+# identity and macOS asks for the microphone / local network ONCE, not after every build (2026-12-06: an ad-hoc
+# signature is a hash of the app's bytes, so each rebuild was a new app to macOS). No identity on this Mac yet (the
+# Studio makes it on its first build): signs ad-hoc as before. Never fails the build.
+#   steezy_sign <app>
+steezy_sign() {
+    local app="$1" kc="$_STEEZY_BUILD_DIR/../signing_keychain.sh" id=""
+    if [ -f "$kc" ]; then
+        # shellcheck source=../signing_keychain.sh
+        . "$kc"
+        if [ -f "$SIGNING_KEYCHAIN" ] && open_signing_keychain >/dev/null 2>&1; then
+            id="$(signing_identity)"
+            if [ -n "$id" ] && codesign --force --deep --sign "$id" "$app" 2>/dev/null; then
+                close_signing_keychain
+                echo "Signed with \"$SIGNING_NAME\" (permissions are kept across rebuilds)."
+                return 0
+            fi
+            close_signing_keychain
+        fi
+    fi
+    echo "No Steezy Studio signing identity here: signed ad-hoc (macOS may ask for permissions again after a rebuild)." >&2
+    codesign --force --deep --sign - "$app" 2>/dev/null || true
+}

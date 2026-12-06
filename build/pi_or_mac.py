@@ -8,6 +8,9 @@ answers like the right program (`fingerprint`), so a router or another app on th
   Found       "Found your Pi at X."   [Use the Pi]  [Run on this Mac]
   Not found   "No Pi found."          [Run on this Mac]  [Connect to my Pi...]  (type an address; it's remembered)
 
+The page is shown only once a Pi has been used (its address is in pi.json), or when Option is held while the app opens
+(see should_ask); with no Pi the app goes straight to Run on this Mac.
+
 Use the Pi opens the Pi's own page in the window and starts nothing on the Mac, so the two never fight.
 Run on this Mac calls the app's `run_here()`, which starts its server and returns the page to show.
 The choice and the Pi's address are remembered in <data dir>/pi.json; the last choice is the default
@@ -148,6 +151,22 @@ def save_memory(data_dir: str, **changes) -> None:
         os.replace(tmp, os.path.join(data_dir, MEMORY))
     except OSError:
         pass                                # remembering is a convenience, never a reason to fail
+
+
+def option_held() -> bool:
+    """The Option key is down right now (the Mac's "show me the choice" gesture at launch). False off a Mac."""
+    try:
+        from AppKit import NSEvent
+        return bool(NSEvent.modifierFlags() & (1 << 19))        # NSEventModifierFlagOption
+    except Exception:
+        return False
+
+
+def should_ask(data_dir: str, option=option_held) -> bool:
+    """Show the start page at all? Only once a Pi has been used from this app (its address is saved), or when Option is
+    held while it opens. Someone with no Pi goes straight into the app on this Mac: no page, no network search
+    (Stefan 2026-12-06: "annoying for pi-less users to click that they want mac every time")."""
+    return bool(load_memory(data_dir).get("pi")) or option()
 
 
 PAGE_FUNCTIONS = ("look", "use_pi", "connect", "run_here")

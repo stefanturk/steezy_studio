@@ -90,6 +90,29 @@ class Finding(unittest.TestCase):
         self.assertIsNone(P.find_pi(["a", "b"], lambda u: False))
 
 
+class AskOrNot(unittest.TestCase):
+    """2026-12-06: the start page only once a Pi has been used; Option shows it anyway."""
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+
+    def test_no_pi_ever_used_goes_straight_to_this_mac(self):
+        self.assertFalse(P.should_ask(self.d, option=lambda: False))
+
+    def test_having_chosen_this_mac_before_is_still_no_pi(self):
+        P.save_memory(self.d, last="mac")
+        self.assertFalse(P.should_ask(self.d, option=lambda: False))
+
+    def test_a_saved_pi_asks_every_time(self):
+        P.save_memory(self.d, pi="http://sound.lan:9000", last="mac")
+        self.assertTrue(P.should_ask(self.d, option=lambda: False))
+
+    def test_option_held_shows_the_page_without_a_pi(self):
+        self.assertTrue(P.should_ask(self.d, option=lambda: True))
+
+    def test_option_check_never_raises(self):
+        self.assertIn(P.option_held(), (True, False))
+
+
 class FakeWindow:
     def __init__(self): self.loaded = []
     def load_url(self, u): self.loaded.append(u)
