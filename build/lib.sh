@@ -77,3 +77,14 @@ steezy_sign() {
     echo "No Steezy Studio signing identity here: signed ad-hoc (macOS may ask for permissions again after a rebuild)." >&2
     codesign --force --deep --sign - "$app" 2>/dev/null || true
 }
+
+# Build the "Computer output" helper (build/steezy_tap/main.swift) into an app bundle.
+# usage: steezy_build_tap "<App>.app"   -> <App>.app/Contents/MacOS/steezy-tap
+# The app's Info.plist needs NSAudioCaptureUsageDescription. Skips quietly without swiftc.
+steezy_build_tap() {
+    local app="$1" src
+    src="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/steezy_tap/main.swift"
+    command -v swiftc >/dev/null 2>&1 || { echo "steezy_build_tap: no swiftc, skipping Computer output" >&2; return 0; }
+    swiftc -O -swift-version 5 -target arm64-apple-macos14.2 "$src" -o "$app/Contents/MacOS/steezy-tap" 2>/dev/null \
+        || { echo "steezy_build_tap: build failed, skipping Computer output" >&2; rm -f "$app/Contents/MacOS/steezy-tap"; return 0; }
+}
