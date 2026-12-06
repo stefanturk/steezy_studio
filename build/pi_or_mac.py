@@ -2,7 +2,7 @@
 Video Streamer). Each app's make_app.sh copies this file into its bundle, so the app stays self-contained.
 
 When the app opens, its window first shows a small page that looks for a Pi running the same program:
-the address it used last, then the app's usual names (sound.lan, video.lan...). A Pi only counts when it
+the address it used last, then the app's usual names (the names the app gives it). A Pi only counts when it
 answers like the right program (`fingerprint`), so a router or another app on the same port never does.
 
   Found       "Found your Pi at X."   [Use the Pi]  [Run on this Mac]
@@ -29,7 +29,7 @@ MEMORY = "pi.json"
 
 
 def normalize(addr: str) -> Optional[str]:
-    """'video.lan', '192.168.8.161:9200', 'http://x/', 'fe80::1' -> 'http://host[:port]'. None if it
+    """'steezy.local', '192.168.1.20:9200', 'http://x/', 'fe80::1' -> 'http://host[:port]'. None if it
     isn't one plain address (no user@, no backslash or spaces, a port from 1 to 65535)."""
     addr = (addr or "").strip()
     if not addr or any(c.isspace() or ord(c) < 32 or c == "\\" for c in addr):
@@ -165,7 +165,7 @@ def option_held() -> bool:
 def should_ask(data_dir: str, option=option_held) -> bool:
     """Show the start page at all? Only once a Pi has been used from this app (its address is saved), or when Option is
     held while it opens. Someone with no Pi goes straight into the app on this Mac: no page, no network search
-    (Stefan 2026-12-06: "annoying for pi-less users to click that they want mac every time")."""
+    (the start page was annoying for people with no Pi)."""
     return bool(load_memory(data_dir).get("pi")) or option()
 
 
@@ -225,7 +225,7 @@ class Start:
             return dict(CLOSED)
         url = normalize(addr if isinstance(addr, str) else "")
         if not url:
-            return {"ok": False, "message": "That doesn't look like an address. Try something like 192.168.8.161 or mypi.local:9000."}
+            return {"ok": False, "message": "That doesn't look like an address. Try something like 192.168.1.20 or mypi.local:9000."}
         tries = [url]
         if port_of(url) is None:        # no port typed: also the ports this app's Pi usually answers on
             for d in self._defaults:
@@ -276,7 +276,7 @@ PAGE = """<!doctype html><meta charset="utf-8"><title>__APP__</title>
  <h1 id="title">__APP__</h1>
  <p id="status">Looking for your Pi…</p>
  <div class="row" id="choices" hidden><button id="pi">Use the Pi</button><button id="mac">Run on this Mac</button><button id="other">Connect to my Pi…</button></div>
- <div class="row" id="addr" hidden><input id="where" placeholder="Pi address, e.g. 192.168.8.161 or mypi.local:9000"><button id="go">Connect</button></div>
+ <div class="row" id="addr" hidden><input id="where" placeholder="Pi address, e.g. 192.168.1.20 or mypi.local:9000"><button id="go">Connect</button></div>
  <div id="msg"></div>
 </div>
 <script>

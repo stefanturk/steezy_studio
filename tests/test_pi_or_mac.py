@@ -18,14 +18,14 @@ def opener_for(answers):
 
 
 LIGHTS = {"audio_kick_level_raw": 1, "audio_sound_floor": 2, "scene": "x"}
-VIDEO = {"mode": "logo", "angles": [], "bands": ["Band A"], "show": False}
+VIDEO = {"mode": "logo", "angles": [], "bands": ["The Band"], "show": False}
 
 
 class Addresses(unittest.TestCase):
     def test_normalize(self):
-        self.assertEqual(P.normalize("video.lan"), "http://video.lan")
-        self.assertEqual(P.normalize(" 192.168.8.161:9200 "), "http://192.168.8.161:9200")
-        self.assertEqual(P.normalize("http://sound.lan:9000/state"), "http://sound.lan:9000")
+        self.assertEqual(P.normalize("pi-v.local"), "http://pi-v.local")
+        self.assertEqual(P.normalize(" 192.168.1.161:9200 "), "http://192.168.1.161:9200")
+        self.assertEqual(P.normalize("http://pi-a.local:9000/state"), "http://pi-a.local:9000")
         self.assertEqual(P.normalize("mypi.local"), "http://mypi.local")
         for bad in ("", "   ", "ftp://x", "http://", "a b", "x:notaport"):
             self.assertIsNone(P.normalize(bad), bad)
@@ -60,10 +60,10 @@ class Fingerprints(unittest.TestCase):
 class Finding(unittest.TestCase):
     def test_first_recognised_wins_and_each_is_tried_once(self):
         tried = []
-        probe = lambda u: tried.append(u) or u == "http://video.lan:9200"
-        self.assertEqual(P.find_pi(["video.lan", "VIDEO.lan", "", "video.lan:9200", "x.lan"], probe), "http://video.lan:9200")
+        probe = lambda u: tried.append(u) or u == "http://pi-v.local:9200"
+        self.assertEqual(P.find_pi(["pi-v.local", "PI-V.local", "", "pi-v.local:9200", "x.lan"], probe), "http://pi-v.local:9200")
         self.assertEqual(sorted(tried), sorted(set(tried)))                       # each address once
-        self.assertNotIn("http://VIDEO.lan", tried)
+        self.assertNotIn("http://PI-V.local", tried)
 
     def test_addresses_are_tried_together_and_the_earlier_one_wins(self):
         import time
@@ -103,7 +103,7 @@ class AskOrNot(unittest.TestCase):
         self.assertFalse(P.should_ask(self.d, option=lambda: False))
 
     def test_a_saved_pi_asks_every_time(self):
-        P.save_memory(self.d, pi="http://sound.lan:9000", last="mac")
+        P.save_memory(self.d, pi="http://pi-a.local:9000", last="mac")
         self.assertTrue(P.should_ask(self.d, option=lambda: False))
 
     def test_option_held_shows_the_page_without_a_pi(self):
@@ -121,27 +121,27 @@ class FakeWindow:
 class StartPage(unittest.TestCase):
     def setUp(self):
         self.d = tempfile.mkdtemp()
-        self.pis = {"http://video.lan"}
+        self.pis = {"http://pi-v.local"}
         self.started = []
 
         def run_here():
             self.started.append(1)
             return True, "http://127.0.0.1:9200/"
-        self.s = P.Start("Video Streamer", self.d, ["video.lan", "video.lan:9200"], lambda u: u in self.pis, run_here, "the show")
+        self.s = P.Start("Video Streamer", self.d, ["pi-v.local", "pi-v.local:9200"], lambda u: u in self.pis, run_here, "the show")
         self.w = FakeWindow(); self.s.attach(self.w)
 
     def test_found_pi_is_offered_and_using_it_starts_nothing_here(self):
         look = self.s.look()
-        self.assertEqual(look["found"], "http://video.lan"); self.assertEqual(look["last"], "pi")
+        self.assertEqual(look["found"], "http://pi-v.local"); self.assertEqual(look["last"], "pi")
         self.assertTrue(self.s.use_pi(look["found"])["ok"])
-        self.assertEqual(self.w.loaded, ["http://video.lan/"])
+        self.assertEqual(self.w.loaded, ["http://pi-v.local/"])
         self.assertEqual(self.started, [])
-        self.assertEqual(P.load_memory(self.d), {"pi": "http://video.lan", "last": "pi"})
+        self.assertEqual(P.load_memory(self.d), {"pi": "http://pi-v.local", "last": "pi"})
 
     def test_remembered_pi_is_tried_first(self):
-        self.pis = {"http://192.168.8.50:9200", "http://video.lan"}
-        P.save_memory(self.d, pi="http://192.168.8.50:9200")
-        self.assertEqual(self.s.look()["found"], "http://192.168.8.50:9200")
+        self.pis = {"http://192.168.1.50:9200", "http://pi-v.local"}
+        P.save_memory(self.d, pi="http://192.168.1.50:9200")
+        self.assertEqual(self.s.look()["found"], "http://192.168.1.50:9200")
 
     def test_no_pi_defaults_to_this_mac_and_running_here_is_remembered(self):
         self.pis = set()
@@ -154,7 +154,7 @@ class StartPage(unittest.TestCase):
     def test_last_choice_mac_stays_the_default_even_with_a_pi_about(self):
         P.save_memory(self.d, last="mac")
         look = self.s.look()
-        self.assertEqual(look["found"], "http://video.lan"); self.assertEqual(look["last"], "mac")
+        self.assertEqual(look["found"], "http://pi-v.local"); self.assertEqual(look["last"], "mac")
 
     def test_connect_to_your_own_pi_by_address(self):
         self.pis = {"http://mypi.local:9000"}
@@ -168,7 +168,7 @@ class StartPage(unittest.TestCase):
 
     def test_an_address_typed_without_a_port_also_tries_the_app_s_usual_port(self):
         # Lights at 192.168.68.53 answer on :9000; port 80 there is Video Streamer.
-        s = P.Start("Stage Lighting", self.d, ["sound.lan:9000", "lights.lan"], lambda u: u == "http://10.0.0.5:9000",
+        s = P.Start("Stage Lighting", self.d, ["pi-a.local:9000", "pi-b.local"], lambda u: u == "http://10.0.0.5:9000",
                     lambda: (True, "x"), "the lights")
         w = FakeWindow(); s.attach(w)
         self.assertTrue(s.connect("10.0.0.5")["ok"])
@@ -177,7 +177,7 @@ class StartPage(unittest.TestCase):
 
     def test_a_pi_that_went_away_is_not_opened(self):
         self.pis = set()
-        r = self.s.use_pi("http://video.lan")
+        r = self.s.use_pi("http://pi-v.local")
         self.assertFalse(r["ok"]); self.assertEqual(self.w.loaded, [])
 
     def test_failing_to_start_here_is_a_message_never_a_hang(self):
@@ -199,17 +199,17 @@ class StartPage(unittest.TestCase):
 
     def test_after_leaving_the_start_page_the_functions_refuse(self):
         # The Pi's page (or anything it loads) gets the same window.pywebview.api: it must not drive the Mac.
-        self.assertTrue(self.s.use_pi("http://video.lan")["ok"])
-        for r in (self.s.run_here(), self.s.connect("video.lan"), self.s.use_pi("http://video.lan"), self.s.look()):
+        self.assertTrue(self.s.use_pi("http://pi-v.local")["ok"])
+        for r in (self.s.run_here(), self.s.connect("pi-v.local"), self.s.use_pi("http://pi-v.local"), self.s.look()):
             self.assertFalse(r["ok"])
-        self.assertEqual(self.started, []); self.assertEqual(self.w.loaded, ["http://video.lan/"])
+        self.assertEqual(self.started, []); self.assertEqual(self.w.loaded, ["http://pi-v.local/"])
 
     def test_memory_of_the_wrong_shape_is_ignored(self):
         for junk in ({"pi": 5, "last": ["x"]}, {"pi": "", "last": "elsewhere"}):
             with open(os.path.join(self.d, P.MEMORY), "w") as f:
                 json.dump(junk, f)
             look = self.s.look()                           # never raises: the page would hang on "Looking..."
-            self.assertEqual(look["found"], "http://video.lan"); self.assertIn(look["last"], ("pi", "mac"))
+            self.assertEqual(look["found"], "http://pi-v.local"); self.assertIn(look["last"], ("pi", "mac"))
 
     def test_page_names_the_app_safely(self):
         html = P.page("A <b> & C")
@@ -236,7 +236,7 @@ class Bridge(unittest.TestCase):
     underscores and all, so a page could otherwise walk to anything the object holds (2026-11-19 review)."""
 
     def make(self, run_here):
-        s = P.Start("Video Streamer", tempfile.mkdtemp(), ["video.lan"], lambda u: False, run_here, "the show")
+        s = P.Start("Video Streamer", tempfile.mkdtemp(), ["pi-v.local"], lambda u: False, run_here, "the show")
         w = ExposeWindow(js_api=s)                   # what the launchers pass: create_window(..., js_api=start)
         s.attach(w)
         return s, w

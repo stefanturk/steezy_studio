@@ -100,12 +100,12 @@ class Privacy(Env):
         user, host = getpass.getuser(), socket.gethostname()
         text = ("hello from %s on %s (%s)\n" % (user, host, host.split(".")[0]) +
                 "mail me@example.com, token=abc123secret X-Auth-Token: zzz9 ghp_ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\n"
-                "pi at 192.168.8.161:9200 and 10.0.0.2, router 172.16.5.1; public 8.8.8.8 and 2606:4700::1111 at 12:30:45\n")
+                "pi at 192.168.1.20:9200 and 10.0.0.2, router 172.16.5.1; public 8.8.8.8 and 2606:4700::1111 at 12:30:45\n")
         out = feedback.scrub(text)
         for gone in (user, host, host.split(".")[0], "me@example.com", "abc123secret", "zzz9",
                      "ghp_ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789", "8.8.8.8", "2606:4700::1111"):
             self.assertNotIn(gone, out, gone)
-        for kept in ("192.168.8.161:9200", "10.0.0.2", "172.16.5.1", "hello from", "12:30:45"):
+        for kept in ("192.168.1.20:9200", "10.0.0.2", "172.16.5.1", "hello from", "12:30:45"):
             self.assertIn(kept, out, kept)                                   # LAN addresses help fix bugs
 
     def test_a_short_login_name_does_not_eat_ordinary_words(self):
