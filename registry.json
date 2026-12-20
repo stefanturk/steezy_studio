@@ -15,17 +15,22 @@
      "platforms": ["mac", "windows"], "windows_run": ["-m", "sessionsync.ui.app"], "windows_pip_editable": true,
      "about": "Shares an Ableton project between bandmates through Google Drive: pull, work, push.",
      "needs": ["Mac or Windows", "Google Drive on this computer"]},
+    {"id": "photo_downselector", "group": "production", "icon": "icons/photo_downselector.svg", "name": "Photo Downselector", "repo": "https://github.com/stefanturk/photo_downselector.git",
+     "folder": "photo_downselector", "build": ["./make_app.sh"], "app": "Photo Downselector.app", "private": true,
+     "platforms": ["mac"],
+     "about": "Finds the look-alike shots in a folder of photos, lets you click the keeper, and sorts the rest into backups. Nothing is deleted and every run can be undone.",
+     "needs": ["Mac only", "Photos as JPEG or PNG (HEIC files go straight to best photos)", "Private for now: ask for an invite (a free GitHub account)"]},
     {"id": "movie_maker", "group": "production", "icon": "icons/movie_maker.svg", "name": "Movie Maker", "repo": "https://github.com/stefanturk/movie_maker.git",
      "folder": "movie_maker", "build": ["./make_app.sh"], "app": "Movie Maker.app", "private": true,
      "platforms": ["mac"], "about": "Finds the songs in a band recording and prepares the edit for Final Cut.",
      "needs": ["Mac only", "Final Cut Pro to finish the edit", "Shows without separate instrument tracks use the song splitter (about 2GB, installed with Beat Thief)", "Private: needs an invite from Stefan (a free GitHub account)"]},
     {"id": "stage_lighting", "group": "live", "icon": "icons/stage_lighting.svg", "name": "Stage Lighting", "repo": "https://github.com/stefanturk/stage_lighting.git",
-     "folder": "stage_lighting", "build": ["./make_app.sh"], "app": "Stage Lighting.app", "private": true,
+     "folder": "stage_lighting", "build": ["./make_app.sh"], "app": "Stage Lighting.app",
      "platforms": ["mac"], "about": "Runs the stage lights from this computer and follows the music.",
-     "needs": ["Runs on a Mac or a Raspberry Pi (see Gear for what to buy)", "Govee lights on your wifi and/or a USB DMX box", "Private: needs an invite from Stefan (a free GitHub account)"]},
+     "needs": ["Runs on a Mac or a Raspberry Pi (see Gear for what to buy)", "Govee lights on your wifi and/or a USB DMX box"]},
     {"id": "video_streamer", "group": "live", "icon": "icons/video_streamer.svg", "name": "Video Streamer", "repo": "https://github.com/stefanturk/video_streamer.git",
-     "folder": "video_streamer", "build": ["./make_app.sh"], "app": "Video Streamer.app", "private": true,
+     "folder": "video_streamer", "build": ["./make_app.sh"], "app": "Video Streamer.app",
      "platforms": ["mac"], "about": "Films the show from phones and mixes it live: control room, guests filming, stream to the web.",
-     "needs": ["Runs on a Mac or a Raspberry Pi (see Gear for what to buy)", "Android phones with the Video Streamer app", "Private: needs an invite from Stefan (a free GitHub account)"]}
+     "needs": ["Runs on a Mac or a Raspberry Pi (see Gear for what to buy)", "Android phones with the Video Streamer app"]}
   ]
 }

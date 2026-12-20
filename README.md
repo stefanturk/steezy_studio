@@ -1,6 +1,6 @@
 # Steezy Studio
 
-Launcher and shared engine for the family: movie_maker, Ableton Loader, Beat Thief, Session Sync, Stage Lighting (Mac), Video Streamer (Mac).
+Launcher and shared engine for the family: Movie Maker, Ableton Loader, Photo Downselector, Beat Thief, Session Sync, Stage Lighting (Mac), Video Streamer (Mac).
 Each tool keeps its own name, folder and repo.
 
 The **Gear** button in the Studio lists hardware worth buying (Pi, DMX lights, lasers) with rough prices and links. Edit `gear.json` to change it.
